@@ -15,7 +15,7 @@ pmod_led_status_t PMOD_LED_Init(pmod_led_t *dev, const pmod_led_hal_t *hal, bool
 	}
 
 	dev->active_low = active_low;
-	dev->current_mask = 0b00000000;
+	dev->current_mask = 0X00U;
 	dev->is_initialized = true;
 	dev->hal = *hal;
 

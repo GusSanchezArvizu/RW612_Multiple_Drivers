@@ -1,3 +1,7 @@
 Debug/
 Release/
 .mcuexpressoide_packages
+
+# Host unit test binaries
+tests/run_tests
+tests/*.exe

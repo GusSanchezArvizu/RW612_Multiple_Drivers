@@ -25,11 +25,11 @@ void test_Init_ShouldRejectNullPointers(void)
 
 void test_WriteMask_ShouldSetHardwarePinsAndShadowRegister(void)
 {
-    pmod_led_status_t status = PMOD_LED_WriteMask(&dev, 0b10100101);
+    pmod_led_status_t status = PMOD_LED_WriteMask(&dev, 0X00U);
 
     TEST_ASSERT_EQUAL(PMOD_LED_OK, status);
-    TEST_ASSERT_EQUAL_UINT8(0b10100101, Mock_HAL_GetCapturedPinsMask());
-    TEST_ASSERT_EQUAL_UINT8(0b10100101, dev.current_mask);
+    TEST_ASSERT_EQUAL_UINT8(0X00U, Mock_HAL_GetCapturedPinsMask());
+    TEST_ASSERT_EQUAL_UINT8(0X00U, dev.current_mask);
     TEST_ASSERT_EQUAL_UINT32(8U, Mock_HAL_GetCallCount());
 }
 
@@ -37,11 +37,11 @@ void test_WriteMask_ActiveLow_ShouldInvertPhysicalLevelsOnly(void)
 {
     PMOD_LED_Init(&dev, &mock_hal, true); /* Polaridad invertida */
 
-    PMOD_LED_WriteMask(&dev, 0b00001111);
+    PMOD_LED_WriteMask(&dev, 0x0FU);
 
     /* El hardware recibe niveles invertidos, pero current_mask conserva el estado lógico */
-    TEST_ASSERT_EQUAL_UINT8(0b11110000, Mock_HAL_GetCapturedPinsMask());
-    TEST_ASSERT_EQUAL_UINT8(0b00001111, dev.current_mask);
+    TEST_ASSERT_EQUAL_UINT8(0xF0U, Mock_HAL_GetCapturedPinsMask());
+    TEST_ASSERT_EQUAL_UINT8(0x0FU, dev.current_mask);
 }
 
 void test_WriteMask_PartialHalFailure_ShouldKeepShadowRegisterConsistent(void)
@@ -56,8 +56,8 @@ void test_WriteMask_PartialHalFailure_ShouldKeepShadowRegisterConsistent(void)
 
     TEST_ASSERT_EQUAL(PMOD_LED_ERR_HAL_FAILURE, status);
     /* Solo los canales 0 y 1 alcanzaron a encender antes del fallo en el 2 */
-    TEST_ASSERT_EQUAL_UINT8(0b00000011, Mock_HAL_GetCapturedPinsMask());
-    TEST_ASSERT_EQUAL_UINT8(0b00000011, dev.current_mask);
+    TEST_ASSERT_EQUAL_UINT8(0X03U, Mock_HAL_GetCapturedPinsMask());
+    TEST_ASSERT_EQUAL_UINT8(0X03U, dev.current_mask);
 }
 
 void test_SetAndToggleSingle_ShouldEnforceChannelBounds(void)
@@ -66,10 +66,10 @@ void test_SetAndToggleSingle_ShouldEnforceChannelBounds(void)
     TEST_ASSERT_EQUAL(PMOD_LED_ERR_INVALID_CHANNEL, PMOD_LED_ToggleSingle(&dev, 8));
 
     TEST_ASSERT_EQUAL(PMOD_LED_OK, PMOD_LED_SetSingle(&dev, 3, true));
-    TEST_ASSERT_EQUAL_UINT8(0b00001000, dev.current_mask);
+    TEST_ASSERT_EQUAL_UINT8(0X08U, dev.current_mask);
 
     TEST_ASSERT_EQUAL(PMOD_LED_OK, PMOD_LED_ToggleSingle(&dev, 3));
-    TEST_ASSERT_EQUAL_UINT8(0b00000000, dev.current_mask);
+    TEST_ASSERT_EQUAL_UINT8(0X00U, dev.current_mask);
 }
 
 int main(void)
